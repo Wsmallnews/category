@@ -55,9 +55,11 @@ class Categories extends Nestedset
 
     public function getHasActive(Model $record): bool
     {
-        // 设置 model 上下文，让 isActive accessor 使用正确的活跃分类 ID
-        Category::$activeCategoryId = $this->activeCategoryId ?: null;
-        Category::$activeQueryName = $this->queryName;
+        // The active category is request state: kept on the request, it never outlives this page
+        request()->attributes->set(Category::ACTIVE_CONTEXT, [
+            'id' => $this->activeCategoryId ?: null,
+            'query' => $this->queryName,
+        ]);
 
         return $record->has_active;
     }

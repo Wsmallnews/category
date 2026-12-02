@@ -23,17 +23,6 @@ class Category extends SupportModel implements HasMedia, HasSnSubject
     use InteractsWithMedia;
     use NodeTrait;
 
-    /**
-     * 搜索字段（用于 morphFilter 关键词搜索 + 全局搜索）。
-     */
-    public static array $keywordSearchFields = ['name', 'description'];
-
-    // 设置当前活跃的分类 id
-    public static ?int $activeCategoryId = null;
-
-    // 设置当前活跃的分类查询参数名，用于自动读取 query 参数
-    public static string $activeQueryName = 'categoryId';
-
     protected $table = 'sn_categories';
 
     protected $guarded = [];
@@ -42,6 +31,18 @@ class Category extends SupportModel implements HasMedia, HasSnSubject
         'options' => 'array',
         'status' => CategoryStatus::class,
     ];
+
+    /**
+     * 搜索字段（用于 morphFilter 关键词搜索 + 全局搜索）。
+     */
+    public static array $keywordSearchFields = ['name', 'description'];
+
+    /**
+     * Request attribute set by the category tree right before it evaluates its records:
+     * ['id' => ?int, 'query' => string]. The active category belongs to one page only, so it lives on the
+     * request and never outlives it (a static property would, under Octane).
+     */
+    public const ACTIVE_CONTEXT = 'sn-category.active';
 
     protected function getActivityIgnoreAttributes(): array
     {
@@ -80,8 +81,9 @@ class Category extends SupportModel implements HasMedia, HasSnSubject
     {
         return Attribute::make(
             get: function (mixed $value, array $attributes) {
-                $categoryId = static::$activeCategoryId
-                    ?? request()->input(static::$activeQueryName, 0);
+                $context = request()->attributes->get(static::ACTIVE_CONTEXT) ?? [];
+
+                $categoryId = $context['id'] ?? request()->input($context['query'] ?? 'categoryId', 0);
 
                 $categoryIds = request()->input('categoryIds', '');
                 $categoryIds = is_array($categoryIds)
