@@ -13,6 +13,7 @@ use Illuminate\Filesystem\Filesystem;
 use Livewire\Livewire;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
+use Wsmallnews\Support\Concerns\RegistersSnConfig;
 use Wsmallnews\Category\Commands\CategoryInstallCommand;
 use Wsmallnews\Category\Support\Utils;
 use Wsmallnews\Support\Features\Modules\Module;
@@ -20,6 +21,8 @@ use Wsmallnews\Support\Features\Modules\ModuleRegistry;
 
 class CategoryServiceProvider extends PackageServiceProvider
 {
+    use RegistersSnConfig;
+
     public static string $name = 'sn-category';
 
     public static string $viewNamespace = 'sn-category';
@@ -28,7 +31,6 @@ class CategoryServiceProvider extends PackageServiceProvider
     {
         $package->name(static::$name)
             ->hasCommands($this->getCommands())
-            ->hasConfigFile()
             ->hasMigrations($this->getMigrations())
             ->hasTranslations()
             ->hasViews(static::$viewNamespace);
@@ -36,6 +38,7 @@ class CategoryServiceProvider extends PackageServiceProvider
 
     public function packageRegistered(): void
     {
+        $this->registerSnConfig();
         // 模块身份登记（ModuleRegistry 单一事实源：类反查/存在性校验/插件实例）
         ModuleRegistry::register(new Module(
             id: static::$name,

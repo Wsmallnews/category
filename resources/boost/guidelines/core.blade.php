@@ -1,6 +1,6 @@
 ## Category 包（wsmallnews/category）
 
-`wsmallnews/category` 是基于 `wsmallnews/filament-nestedset` 的分类管理插件，支持多层级分类、多租户和分类类型管理。命名空间根为 `Wsmallnews\Category`，Blade 视图前缀为 `sn-category`，配置文件为 `config/sn-category.php`。
+`wsmallnews/category` 是基于 `wsmallnews/filament-nestedset` 的分类管理插件，支持多层级分类、多租户和分类类型管理。命名空间根为 `Wsmallnews\Category`，Blade 视图前缀为 `sn-category`，配置文件为 `config/sn/category.php`。
 
 ### 核心架构
 
@@ -11,25 +11,25 @@
 
 ### 分类类型（CategoryType）
 
-每个分类页面绑定一个 `CategoryType`，定义分类的层级限制和作用域：
+每个分类页面绑定一个 `CategoryType`，定义分类的层级限制和所在分区：
 
 ```php
 // 自动创建分类类型（当 canManage = false 时）
 $categoryType = CategoryType::create([
-    'name' => Str::title($scopeType),
+    'name' => Str::title($this->getPartition()),
     'level' => $level,
     'status' => CategoryTypeStatus::Normal,
-    'scope_type' => $scopeType,
-    'scope_id' => $scopeId,
+    'site' => $site->key,          // 由 panel 派生的站点
+    'partition' => $this->getPartition(),
     'team_id' => $tenantId,
 ]);
 ```
 
-### 组件侧的 scope（Categoryable）
+### 组件侧的数据空间（Categoryable）
 
-`Categoryable` 的 `typeScopeable()` 决定分类树的数据空间，**默认站点 base**；分区组件覆写返回 `getScopeable()`（分类树自身），内容组件覆写返回 `getRelatedScopeable('categories')`（如 cms 的 Posts）。
+`Categoryable` 的 `typePartition()` 决定分类树的分区，**默认组件自身 partition**；内容组件覆写返回 `getRelatedPartition('categories')`（如 cms 的 Posts）。站点永远由 `SiteContext` 提供。
 
-`typeScopeable()` 同时喂给 `CategoryType` 查询和分类行查询，两者 scope 不一致会抛 `InvalidScopeException`；分类行保存时模型再做一次同 scope 校验。
+`scopedType()` 同时喂给 `CategoryType` 查询和分类行查询，两者 site / partition 不一致会抛 `InvalidScopeException`；分类行保存时模型再做一次同分区校验。
 
 ### 创建分类页面
 
@@ -37,15 +37,14 @@ $categoryType = CategoryType::create([
 php artisan make:filament-nestedset-page
 ```
 
-生成的页面类继承 `Base`，需设置 `$model` 和 `$scopeType`。
+生成的页面类继承 `Base`，需设置 `$model` 与 `$partition`（或覆写 `getDefaultPartition()`）。
 
 #### 静态属性
 
 | 属性 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
 | `$model` | `?string` | `null` | 分类模型类名，**必须设置** |
-| `$scopeType` | `?string` | `null` | 作用域类型，**必须设置** |
-| `$scopeId` | `int` | `0` | 作用域 ID（0 = 全局） |
+| `$partition` | `?string` | `null` | 分区名，空则取页面默认 `main` |
 | `$level` | `?int` | `null` | 嵌套层级限制 |
 | `$canManage` | `bool` | `false` | 是否显示分类类型管理表单 |
 | `$navigationIcon` | `string\|BackedEnum\|null` | `Heroicon::OutlinedBars3BottomLeft` | 导航图标 |
@@ -76,13 +75,13 @@ public function nestedScoped(): array { return []; }
 
 ### 关键可覆盖方法
 
-Base 页面自动通过 `nestedScoped()` 将 `scope_type`、`scope_id`、`type_id` 注入 nestedset 查询，不要手动重复添加这些 scope。`$categoryType` 会自动从配置的 `scopeType` / `scopeId` 解析或创建。
+Base 页面自动通过 `nestedScoped()` 将 `site`、`partition`、`type_id` 注入 nestedset 查询，不要手动重复添加。`$categoryType` 会按当前站点与分区自动解析或创建。
 
 Base 页面覆盖了 `getRecordLabel()`（返回 `$record->name_label`）和 `getHeaderActions()` / `getNestedsetActions()`（仅返回 createAction 和 fixNestedsetAction）。
 
 ### 模型 scope 要求
 
-`Category` 模型的 `getScopeAttributes()` 返回 `['scope_type', 'scope_id', 'type_id']`，多租户时追加 `'team_id'`。不要将 `type_id` 忽略，否则 scoped 查询会遗漏分类类型过滤。
+`Category` 模型的 `getScopeAttributes()` 返回 `['site', 'partition', 'type_id']`，多租户时追加 `'team_id'`。不要将 `type_id` 忽略，否则 scoped 查询会遗漏分类类型过滤。
 
 ### 模型要求
 
@@ -97,14 +96,14 @@ class Category extends Model
 
     public function getScopeAttributes(): array
     {
-        return ['team_id', 'scope_type', 'scope_id', 'type_id'];
+        return ['team_id', 'site', 'partition', 'type_id'];
     }
 }
 ```
 
 ### CategoryType 资源
 
-`CategoryTypeResource` 提供分类类型的 CRUD 管理，继承自 support 包的 Scopeable 体系：
+`CategoryTypeResource` 提供分类类型的 CRUD 管理，继承自 support 包的站点体系：
 
 ```php
 use Wsmallnews\Category\Filament\Resources\CategoryTypes\BaseResource;
@@ -138,7 +137,7 @@ use Wsmallnews\Category\Models\Category;
 // - use HasActivityLog（活动日志）
 // - use InteractsWithMedia（Spatie 媒体库）
 // - implements HasSnSubject（preference 包集成）
-// - getScopeAttributes() 返回 ['scope_type', 'scope_id', 'type_id', 'team_id']
+// - getScopeAttributes() 返回 ['site', 'partition', 'type_id', 'team_id']
 ```
 
 ### 辅助函数
@@ -168,5 +167,5 @@ use Wsmallnews\Category\Models\Category;
 
 - **模型必须 use `NodeTrait`**，否则 `mount()` 抛出 `NestedsetException`。
 - **`$level` 设置为 `1` 时只能有根节点**，至少 `2` 才能选择父级。
-- **`$scopeType` 必须设置**，否则无法正确过滤分类数据。
+- **分区必须一致**：页面登记的 `partition` 与分类行、分类类型必须相同，否则查不到数据。
 - **多租户 scope 需要模型定义 `getScopeAttributes()`**，返回的字段必须包含 `team_id`。

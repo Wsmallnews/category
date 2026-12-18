@@ -42,7 +42,7 @@ class Category extends SupportModel implements HasMedia, HasSnSubject
      * ['id' => ?int, 'query' => string]. The active category belongs to one page only, so it lives on the
      * request and never outlives it (a static property would, under Octane).
      */
-    public const ACTIVE_CONTEXT = 'sn-category.active';
+    public const ACTIVE_CONTEXT = 'sn.category.active';
 
     protected function getActivityIgnoreAttributes(): array
     {
@@ -51,7 +51,7 @@ class Category extends SupportModel implements HasMedia, HasSnSubject
 
     public function getScopeAttributes(): array
     {
-        return ['scope_type', 'scope_id', 'type_id', 'team_id'];
+        return ['site', 'partition', 'type_id', 'team_id'];
     }
 
     public function getSnSubjectId(): int

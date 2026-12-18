@@ -69,7 +69,7 @@ php artisan vendor:publish --tag="category-views"
 
 ## Configuration
 
-The package configuration lives in `config/sn-category.php`:
+The package configuration lives in `config/sn/category.php`:
 
 ```php
 return [

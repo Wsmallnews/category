@@ -13,7 +13,8 @@ use Wsmallnews\Support\Livewire\Concerns\HasScopedType;
  * returns a query already constrained to one data space.
  *
  * Requires ScopedBySite on the host component. The data space defaults to the
- * site base scope; a host with its own partition overrides typeScopeable().
+ * component's own partition; a host that follows another partition overrides
+ * typePartition().
  */
 trait Categoryable
 {
@@ -28,12 +29,6 @@ trait Categoryable
     {
         $this->categoryType = $this->resolveType();
         $this->categoryTypeId = $this->categoryType?->getKey();
-    }
-
-    /** Data space of the category tree; override to follow a partition. */
-    protected function typeScopeable(): array
-    {
-        return $this->getBaseScopeable();
     }
 
     protected function typeModel(): string

@@ -11,6 +11,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use UnitEnum;
 use Wsmallnews\Category\Enums\CategoryTypeStatus;
@@ -153,7 +154,7 @@ abstract class Base extends NestedsetPage
     protected function typeDefaults(): array
     {
         return [
-            'name' => $this->typeNameFromScope(),
+            'name' => Str::title($this->getPartition()),
             'level' => static::getLevel(),
             'status' => CategoryTypeStatus::Normal,
         ];
@@ -213,8 +214,8 @@ abstract class Base extends NestedsetPage
     protected function nestedScoped(): array
     {
         return [
-            'scope_type' => $this->categoryType?->scope_type,
-            'scope_id' => $this->categoryType?->scope_id,
+            'site' => $this->categoryType?->site,
+            'partition' => $this->categoryType?->partition,
             'type_id' => $this->categoryType?->id,
         ];
     }

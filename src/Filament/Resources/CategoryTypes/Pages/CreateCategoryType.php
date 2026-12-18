@@ -4,11 +4,11 @@ namespace Wsmallnews\Category\Filament\Resources\CategoryTypes\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
 use Wsmallnews\Category\Filament\Resources\CategoryTypes\CategoryTypeResource;
-use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceScope;
+use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceDataSpace;
 
 class CreateCategoryType extends CreateRecord
 {
-    use ForwardsResourceScope;
+    use ForwardsResourceDataSpace;
 
     protected static string $resource = CategoryTypeResource::class;
 
@@ -20,8 +20,8 @@ class CreateCategoryType extends CreateRecord
      */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        // 合并 scopeinfo 参数
-        $data = array_merge($data, static::getScopeable());
+        // 合并数据空间参数
+        $data = array_merge($data, static::getDataSpace());
 
         return parent::mutateFormDataBeforeCreate($data);
     }

@@ -6,8 +6,8 @@ use Filament\Forms;
 use Filament\Schemas;
 use Guava\IconPicker\Forms\Components\IconPicker;
 use Wsmallnews\Category\Enums\CategoryStatus;
-use Wsmallnews\Category\Support\Utils;
 use Wsmallnews\Support\Filament\Forms\FormComponents;
+use Wsmallnews\Support\Support\Utils as SupportUtils;
 
 class CategoryForm
 {
@@ -45,7 +45,7 @@ class CategoryForm
                 ->schema([
                     FormComponents::plainImageUpload('options.icon_src')
                         ->label(__('sn-category::category.category_form.image_icon'))
-                        ->directory(Utils::getFileDirectory('icons'))
+                        ->directory(SupportUtils::getFileDirectory('category/icons'))
                         ->automaticallyResizeImagesMode('cover')
                         ->imageAspectRatio('1:1')
                         ->automaticallyCropImagesToAspectRatio()
@@ -54,7 +54,7 @@ class CategoryForm
                         ->uploadingMessage(__('sn-category::category.category_form.icon_uploading')),
                     FormComponents::plainImageUpload('options.active_icon_src')
                         ->label(__('sn-category::category.category_form.image_active_icon'))
-                        ->directory(Utils::getFileDirectory('icons'))
+                        ->directory(SupportUtils::getFileDirectory('category/icons'))
                         ->automaticallyResizeImagesMode('cover')
                         ->imageAspectRatio('1:1')
                         ->automaticallyCropImagesToAspectRatio()

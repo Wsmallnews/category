@@ -47,8 +47,8 @@ class Category extends Nestedset
     public function nestedScoped(): array
     {
         return [
-            'scope_type' => $this->record?->scope_type,
-            'scope_id' => $this->record?->scope_id,
+            'site' => $this->record?->site,
+            'partition' => $this->record?->partition,
             'type_id' => $this->record?->id,
         ];
     }
