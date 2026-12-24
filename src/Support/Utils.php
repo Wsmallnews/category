@@ -62,5 +62,4 @@ class Utils
     {
         return self::getModel('category_type');
     }
-
 }

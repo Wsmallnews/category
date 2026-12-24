@@ -7,7 +7,7 @@
 - 依赖 `wsmallnews/filament-nestedset`（`NestedsetPage` 基类）
 - **Base**（`Wsmallnews\Category\Filament\Pages\Category\Base`）：继承 `Wsmallnews\FilamentNestedset\Filament\Pages\NestedsetPage` 的抽象页面类，负责配置、schema 定义、分类类型管理
 - **CategoryPage**（`Wsmallnews\Category\Filament\Pages\Category\CategoryPage`）：继承 Base 的具体页面类，注册到 Filament 面板
-- **Category Widget**（`Wsmallnews\Category\Filament\Pages\Category\Widgets\Category`）：Filament Widget 变体
+- **Category Widget**（`Wsmallnews\Category\Filament\Pages\Category\Widgets\Category`）：Filament Widget 变体；继承 `Nestedset` 的同时 use `ResolvesWidgetConfiguration`，宿主创建时显式传入 `moduleId` / `partition` / `relatedPartition`，不从 `$record` 猜配置
 
 ### 分类类型（CategoryType）
 

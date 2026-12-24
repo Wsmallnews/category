@@ -27,10 +27,14 @@ class EditCategoryType extends EditRecord
 
     protected function getFooterWidgets(): array
     {
-        $record = $this->getRecord();
-
         return [
-            CategoryWidget::make([]),
+            CategoryWidget::make([
+                'moduleId' => static::getModuleId(),
+                'partition' => static::getPartition(),
+                'relatedPartition' => [
+                    'categories' => static::getRelatedPartition('categories'),
+                ],
+            ]),
         ];
     }
 }

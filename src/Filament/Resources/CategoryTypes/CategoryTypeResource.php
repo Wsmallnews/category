@@ -19,11 +19,4 @@ final class CategoryTypeResource extends BaseResource
             'edit' => EditCategoryType::route('/{record}/edit'),
         ];
     }
-
-    public static function getProperties(): array
-    {
-        return [
-            'emptyLabel' => self::resolveCustomProperty('emptyLabel'),
-        ];
-    }
 }

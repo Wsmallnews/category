@@ -10,9 +10,12 @@ use Wsmallnews\Category\Filament\Pages\Category\Schemas\CategoryInfolist;
 use Wsmallnews\Category\Models\CategoryType;
 use Wsmallnews\Category\Support\Utils;
 use Wsmallnews\FilamentNestedset\Filament\Pages\Widgets\Nestedset;
+use Wsmallnews\Support\Filament\Widgets\Concerns\ResolvesWidgetConfiguration;
 
 class Category extends Nestedset
 {
+    use ResolvesWidgetConfiguration;
+
     // Reactive: synced from the parent page, so it cannot be #[Locked] (the
     // reactive update path triggers the update hook). Tenant isolation comes
     // from the record's type_id.
@@ -55,7 +58,10 @@ class Category extends Nestedset
 
     public function schema(array $arguments): array
     {
-        $arguments = array_merge($arguments, $this->nestedScoped());
+        $arguments = array_merge($arguments, $this->nestedScoped(), [
+            ...$this->getDataSpace(),
+            'moduleId' => $this->getModuleId(),
+        ]);
 
         return CategoryForm::forms($arguments);
     }

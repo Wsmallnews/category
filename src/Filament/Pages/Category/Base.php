@@ -236,6 +236,10 @@ abstract class Base extends NestedsetPage
 
     protected function schema(array $arguments): array
     {
+        $arguments = array_merge($arguments, [
+            'moduleId' => static::getModuleId(),
+        ]);
+
         return CategoryForm::forms($arguments);
     }
 
