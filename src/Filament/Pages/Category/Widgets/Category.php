@@ -2,6 +2,7 @@
 
 namespace Wsmallnews\Category\Filament\Pages\Category\Widgets;
 
+use Filament\Actions\Action;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Reactive;
@@ -10,10 +11,15 @@ use Wsmallnews\Category\Filament\Pages\Category\Schemas\CategoryInfolist;
 use Wsmallnews\Category\Models\CategoryType;
 use Wsmallnews\Category\Support\Utils;
 use Wsmallnews\FilamentNestedset\Filament\Pages\Widgets\Nestedset;
+use Wsmallnews\Support\Filament\Actions\NestedsetActionAbilities;
+use Wsmallnews\Support\Filament\Concerns\AuthorizesPanelActions;
+use Wsmallnews\Support\Filament\Concerns\AuthorizesPanelWidget;
 use Wsmallnews\Support\Filament\Widgets\Concerns\ResolvesWidgetConfiguration;
 
 class Category extends Nestedset
 {
+    use AuthorizesPanelActions;
+    use AuthorizesPanelWidget;
     use ResolvesWidgetConfiguration;
 
     // Reactive: synced from the parent page, so it cannot be #[Locked] (the
@@ -21,6 +27,11 @@ class Category extends Nestedset
     // from the record's type_id.
     #[Reactive]
     public ?CategoryType $record = null;
+
+    protected function getPanelActionAbility(Action $action): ?string
+    {
+        return NestedsetActionAbilities::resolve($action);
+    }
 
     public function mount(?CategoryType $record = null): void
     {

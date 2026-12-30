@@ -13,11 +13,13 @@ use Illuminate\Filesystem\Filesystem;
 use Livewire\Livewire;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
-use Wsmallnews\Support\Concerns\RegistersSnConfig;
 use Wsmallnews\Category\Commands\CategoryInstallCommand;
 use Wsmallnews\Category\Support\Utils;
+use Wsmallnews\Support\Concerns\RegistersSnConfig;
 use Wsmallnews\Support\Features\Modules\Module;
 use Wsmallnews\Support\Features\Modules\ModuleRegistry;
+use Wsmallnews\Support\Features\Permission\PermissionGroup;
+use Wsmallnews\Support\Features\Permission\PermissionRegistry;
 
 class CategoryServiceProvider extends PackageServiceProvider
 {
@@ -54,6 +56,22 @@ class CategoryServiceProvider extends PackageServiceProvider
             'sn_category' => Utils::getCategoryModel(),
             'sn_category_type' => Utils::getCategoryTypeModel(),
         ]);
+
+        $registry = $this->app->make(PermissionRegistry::class);
+
+        $registry->register(PermissionGroup::crud(
+            module: static::$name,
+            key: 'category_type',
+            label: fn (): string => __('sn-category::category.category_type_resource.plural_model_label'),
+            abilities: ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny', 'reorder'],
+        ));
+
+        $registry->register(PermissionGroup::crud(
+            module: static::$name,
+            key: 'category',
+            label: fn (): string => __('sn-category::category.category_page.plural_model_label'),
+            abilities: ['viewAny', 'create', 'update', 'delete', 'reorder'],
+        ));
 
         // Asset Registration
         FilamentAsset::register(
