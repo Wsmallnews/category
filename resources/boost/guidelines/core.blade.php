@@ -135,7 +135,6 @@ use Wsmallnews\Category\Models\Category;
 // 核心特性：
 // - use NodeTrait（嵌套集）
 // - use HasActivityLog（活动日志）
-// - use InteractsWithMedia（Spatie 媒体库）
 // - implements HasSnSubject（preference 包集成）
 // - getScopeAttributes() 返回 ['site', 'partition', 'type_id', 'team_id']
 ```
@@ -146,6 +145,8 @@ use Wsmallnews\Category\Models\Category;
 |---|---|
 | `has_category()` | 前端是否有当前分类（从 request attributes 读取） |
 | `current_category()` | 前端当前分类 Model |
+
+图片图标（`options.icon_src` / `options.active_icon_src`）是配置型路径字段：表单使用 `FilePicker->storageOnly()->storePath()`（只落盘不写素材表），读取统一走 `media_url($path)`。
 
 ### 正确命名空间速查
 

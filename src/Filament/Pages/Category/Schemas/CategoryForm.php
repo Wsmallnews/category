@@ -6,6 +6,7 @@ use Filament\Forms;
 use Filament\Schemas;
 use Guava\IconPicker\Forms\Components\IconPicker;
 use Wsmallnews\Category\Enums\CategoryStatus;
+use Wsmallnews\Media\Filament\Forms\MediaPicker;
 use Wsmallnews\Support\Filament\Forms\FormComponents;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 
@@ -43,24 +44,18 @@ class CategoryForm
             Schemas\Components\Fieldset::make('image_icons')
                 ->label(__('sn-category::category.category_form.image_fieldset'))
                 ->schema([
-                    FormComponents::plainImageUpload('options.icon_src')
+                    MediaPicker::make('options.icon_src')
                         ->label(__('sn-category::category.category_form.image_icon'))
                         ->directory(SupportUtils::getFileDirectory('category/icons'))
-                        ->automaticallyResizeImagesMode('cover')
-                        ->imageAspectRatio('1:1')
-                        ->automaticallyCropImagesToAspectRatio()
-                        ->automaticallyResizeImagesToHeight('200')
-                        ->automaticallyResizeImagesToWidth('200')
-                        ->uploadingMessage(__('sn-category::category.category_form.icon_uploading')),
-                    FormComponents::plainImageUpload('options.active_icon_src')
+                        ->acceptImages()
+                        ->ratio(1)
+                        ->storePath(),
+                    MediaPicker::make('options.active_icon_src')
                         ->label(__('sn-category::category.category_form.image_active_icon'))
                         ->directory(SupportUtils::getFileDirectory('category/icons'))
-                        ->automaticallyResizeImagesMode('cover')
-                        ->imageAspectRatio('1:1')
-                        ->automaticallyCropImagesToAspectRatio()
-                        ->automaticallyResizeImagesToHeight('200')
-                        ->automaticallyResizeImagesToWidth('200')
-                        ->uploadingMessage(__('sn-category::category.category_form.active_icon_uploading')),
+                        ->acceptImages()
+                        ->ratio(1)
+                        ->storePath(),
                     Schemas\Components\Text::make(__('sn-category::category.category_form.image_hint'))
                         ->columnSpanFull(),
                 ])
