@@ -2,6 +2,10 @@
 
 All notable changes to `category` will be documented in this file.
 
+## v2.0.0 - 2026-12-31
+
+**Full Changelog**: https://github.com/Wsmallnews/category/compare/v1.0.12...v2.0.0
+
 ## v1.0.12 - 2026-09-09
 
 **Full Changelog**: https://github.com/Wsmallnews/category/compare/v1.0.11...v1.0.12
